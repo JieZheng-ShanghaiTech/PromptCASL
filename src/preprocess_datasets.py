@@ -107,6 +107,24 @@ def get_biobert_token_emb_for_pair(
     return input_ids, attention_mask, token_embeddings
 
 
+_NEIGHBOR_ROW_CACHE = {}
+
+
+def _neighbor_row(path, geneA_id, geneB_id):
+    """Return the (geneA, geneB) row of a neighbor table, caching the parsed tsv.
+
+    Each per-cell-line tsv is re-read once per gene pair during dataset
+    construction; parsing it once keeps the build from being I/O bound.
+    """
+    if path not in _NEIGHBOR_ROW_CACHE:
+        df = pd.read_csv(path, sep="\t")
+        _NEIGHBOR_ROW_CACHE[path] = {
+            (int(a), int(b)): r
+            for a, b, r in zip(df["geneA"], df["geneB"], df.to_dict("records"))
+        }
+    return _NEIGHBOR_ROW_CACHE[path].get((int(geneA_id), int(geneB_id)))
+
+
 def get_kg_neighbor_emb_for_pair(
     geneA,
     geneB,
@@ -131,12 +149,9 @@ def get_kg_neighbor_emb_for_pair(
         raise ValueError(f"GeneA or GeneB not found in entity_to_id: {geneA}, {geneB}")
 
     neighbor_file = os.path.join(neighbor_dir, f"{cell_line}_neighbors.tsv")
-    df = pd.read_csv(neighbor_file, sep="\t")
-
-    row = df[(df["geneA"] == geneA_id) & (df["geneB"] == geneB_id)]
-    if row.empty:
+    row = _neighbor_row(neighbor_file, geneA_id, geneB_id)
+    if row is None:
         raise ValueError(f"Gene pair ({geneA}, {geneB}) not found in {neighbor_file}")
-    row = row.iloc[0]
 
     geneA_neighbors = [int(x) for x in str(row["geneA_neighbors"]).split(",") if x]
     geneB_neighbors = [int(x) for x in str(row["geneB_neighbors"]).split(",") if x]

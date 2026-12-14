@@ -13,6 +13,8 @@ env/
 data/datasets/
 data/KG_neighbors/
 data/external/
+data/text_template/v2/
+data/text_template/v3/
 scripts/kgslomics/cache/
 
 # ── Training outputs, logs, caches ──────────────────────

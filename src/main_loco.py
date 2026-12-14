@@ -149,6 +149,7 @@ def parse_arguments():
                         help="Pathway gene set (hallmark=P50, kegg=P178). Used when --omics_mode is set.")
     parser.add_argument("--pathway_topk", type=int, default=16,
                         help="Top-K pair-relevant Reactome pathways per sample (pair_pathway_evidence mode).")
+    parser.add_argument("--result_folder", type=str, default=os.path.join(PROJECT_ROOT, "results"), help="Root dir for eval CSV/predictions.")
     parser.add_argument("--result_tag", type=str, default=None,
                         help="Optional suffix for result dir, e.g. 'kv' → results/LOCO_full_kv/.")
     return parser.parse_args()
@@ -323,7 +324,7 @@ def _eval_loco(args, model_dir, target_cell_line, device, bioLLM, logger=None):
         pdf = pd.DataFrame(rec, columns=["gene_a_id", "gene_b_id", "gene_a", "gene_b", "label", "score"])
         suffix = "" if str(test_set_name).upper() == "NP1" else "_full"
         result_subdir = f"LOCO_{args.loco_mode}" + (f"_{args.result_tag}" if args.result_tag else "")
-        pred_root = args.pred_dir or os.path.join(PROJECT_ROOT, "results", "loco_subset_pred", result_subdir)
+        pred_root = args.pred_dir or os.path.join(args.result_folder, "loco_subset_pred", result_subdir)
         pred_subdir = os.path.join(pred_root, f"MCTL_LOCO_{target_cell_line}{suffix}")
         os.makedirs(pred_subdir, exist_ok=True)
         out = os.path.join(pred_subdir, "test_predictions.csv")
@@ -352,7 +353,7 @@ def _eval_loco(args, model_dir, target_cell_line, device, bioLLM, logger=None):
     print(df.to_string(index=False))
 
     result_subdir = f"LOCO_{args.loco_mode}" + (f"_{args.result_tag}" if args.result_tag else "")
-    result_dir = os.path.join(PROJECT_ROOT, "results", result_subdir)
+    result_dir = os.path.join(args.result_folder, result_subdir)
     os.makedirs(result_dir, exist_ok=True)
     result_path = os.path.join(result_dir, f"{target_cell_line}.csv")
     if os.path.exists(result_path):

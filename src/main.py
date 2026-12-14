@@ -55,6 +55,7 @@ def parse_arguments():
     parser.add_argument("--dataset_path", type=str, default=None, help="Dataset .pt dir. If omitted: cell_line_biomedbert_kg50shared, or its *_GPLO variant when --cell_line is a *-gplo mode.")
     parser.add_argument("--biobert_path", type=str, default=BIOMEDBERT, help="Path to the pretrained BiomedBERT model.")
     parser.add_argument("--save_folder", type=str, default=os.path.join(PROJECT_ROOT, "save"), help="Path to save training results.")
+    parser.add_argument("--result_folder", type=str, default=os.path.join(PROJECT_ROOT, "results"), help="Root dir for eval CSV/predictions.")
     parser.add_argument("--cell_line", type=str, default="mixed-6cl", help="Run mode. MCL: mixed-6cl / mixed-6cl-gplo. SCL: any single cell line. MCTL: mctl.")
     parser.add_argument("--cell_line_set", nargs="+", default=None, help="Source cell lines for MCL/MCTL. If omitted, inferred from --cell_line mode.")
     parser.add_argument("--target_cell_lines", nargs="+", default=["GI1", "HS936T"], help="Target (test) cell lines for MCTL scenarios.")
@@ -304,8 +305,8 @@ def main():
     
     
     ### eval
-    base_model_dir = os.path.join(PROJECT_ROOT, "save", args.scenario)
-    result_root = os.path.join(PROJECT_ROOT, "results")
+    base_model_dir = os.path.join(args.save_folder, args.scenario)
+    result_root = args.result_folder
     model_ids = [os.path.basename(save_folder)]
     if args.scenario == "MCL":
         evaluate_on_folds(args.cell_line_set, args.cell_line, args.scenario, model_ids, base_model_dir, result_root, device, biobert)

@@ -4,7 +4,7 @@
 
 PromptCASL is a context-aware framework for cell line-specific synthetic lethality (SL) prediction.
 
-![PromptCASL overview](./PromptCASL_pipeline.png)
+![PromptCASL overview](./PromptCASL2.0_pipeline.png)
 
 ## Overview
 

@@ -66,12 +66,12 @@ def get_omics_data(ge_data, cn_gene_data, mu_data, cell_line_id, gene_name, gene
     ge_level = None
     cnv_gene = None
     try:
-        gene_columns = [col for col in ge_data.columns if gene_name in col]
+        gene_columns = [col for col in ge_data.columns if col.startswith(gene_name + " (")]
         ge_level = ge_data.loc[cell_line_id, gene_columns[0]]
     except (IndexError, KeyError):
         ge_level = None
     try:
-        gene_columns = [col for col in cn_gene_data.columns if gene_name in col]
+        gene_columns = [col for col in cn_gene_data.columns if col.startswith(gene_name + " (")]
         cnv_gene = cn_gene_data.loc[cell_line_id, gene_columns[0]]
         if pd.isna(cnv_gene):
             cnv_gene = None
@@ -257,27 +257,16 @@ def main():
 
     labels_df = pd.read_csv(SLKB_RAW)
 
+    # Only the V1 (numeric) prompt is shipped in the repository; the V2/V3
+    # generators below are kept for reference but are not written by default.
     save_v1 = os.path.join(TEXT_TEMPLATE_DIR, "v1")
-    save_v2 = os.path.join(TEXT_TEMPLATE_DIR, "v2")
-    save_v3 = os.path.join(TEXT_TEMPLATE_DIR, "v3")
-    for path in (save_v1, save_v2, save_v3):
-        os.makedirs(path, exist_ok=True)
-
-    with open(NCBI_SUMMARY) as f:
-        ncbi_summaries = json.load(f)
+    os.makedirs(save_v1, exist_ok=True)
 
     for cell_line in CELL_LINES:
         target_df = labels_df[labels_df["cell_line_origin"] == cell_line].copy()
         cell_line_id = cell_lines_info[cell_line]["cell_line_id"]
         process_cell_line_data_v1(
             cell_line, cell_line_id, target_df, name_id_mapping, ge_data, mu_data, cn_gene_data, save_v1
-        )
-        process_cell_line_data_v2(
-            cell_line, cell_line_id, target_df, name_id_mapping, ge_data, mu_data, cn_gene_data, save_v2
-        )
-        process_cell_line_data_v3(
-            cell_line, cell_line_id, target_df, name_id_mapping, ge_data, mu_data, cn_gene_data,
-            ncbi_summaries, save_v3,
         )
 
 
