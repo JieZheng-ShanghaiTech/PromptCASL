@@ -24,7 +24,7 @@ from src.config import BIOMEDBERT, MULTI_OMICS_DIR
 
 BIOBERT = BIOMEDBERT
 
-# ACH IDs for the paper cell lines.
+# ACH IDs for the cell lines.
 CELL_LINE_ACH = {
     "A549":   "ACH-000681",
     "PK1":    "ACH-000307",

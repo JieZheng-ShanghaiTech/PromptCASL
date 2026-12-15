@@ -271,9 +271,6 @@ class LLMEncoder(nn.Module):
           inputs = input_ids ([batch, seq_len])
         """
         if self.model_type == "bert":
-            # print("token_emb shape:", token_emb.shape) # [batch_size, seq_len, hidden_size]
-            # print("attention_mask shape:", attention_mask.shape) # [batch_size, seq_len]
-
             # attention_mask: [batch_size, seq_len] with values 0/1
             extended_attention_mask = attention_mask[:, None, None, :]  # [batch, 1, 1, seq_len]
             extended_attention_mask = extended_attention_mask.to(dtype=inputs.dtype)  # float

@@ -276,7 +276,7 @@ def case_content_tokens(records_by_pair, pair, topn=15, only_sl=True):
     cls = sorted(set(r['cell_line'] for r in recs))
     return recs, top, catshare, cls
 
-# ── classification-scheme documentation (for the paper's methods) ─────────────
+# ── classification scheme ──────────────────────────────────────────────────────
 # Two-level rule: (1) split the prompt into 3 char-bounded segments — cell-line desc / geneA desc /
 # geneB desc; (2) within a segment, assign a category by keyword regex (priority order below); tokens
 # matching nothing fall back to the segment's prose bucket (CELLBG / GENEBG).

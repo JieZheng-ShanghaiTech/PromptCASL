@@ -273,8 +273,6 @@ def train_model(train_loader, val_loader, bioLLM, args, save_path, logger=None, 
     criterion = nn.CrossEntropyLoss()
 
     for epoch in range(args.num_epochs):
-        # if epoch == 2: # for debug
-        #     break
         if not getattr(args, "freeze_llm", False):
             llm_encoder.train()
         gene_agg.train()
@@ -366,9 +364,7 @@ def train_model(train_loader, val_loader, bioLLM, args, save_path, logger=None, 
                 context_tokens = torch.zeros(B, 1, 768, device=device)
                 context_mask = torch.zeros(B, 1, dtype=torch.bool, device=device)
             elif no_text:
-                # Ablation: text OFF, pathway ON (sufficiency test) — gene queries read only the pair
-                # pathway-evidence tokens; a leading zero token guarantees >=1 valid key (some pairs select
-                # 0 pathways -> a fully-padded evidence block would otherwise leave no valid context).
+                # Ablation: no text — gene queries read the pathway-evidence tokens.
                 dummy = torch.zeros(B, 1, 768, device=device)
                 context_tokens = torch.cat([dummy, pathway_tok], dim=1)
                 context_mask = torch.cat([torch.zeros(B, 1, dtype=torch.bool, device=device), pp_pad], dim=1)
@@ -426,7 +422,6 @@ def train_model(train_loader, val_loader, bioLLM, args, save_path, logger=None, 
         accuracy = total_correct / total_samples
         
         # Validation
-        # omics_emb_dict = omics_emb_dict if omics_emb_dict is not None else None
         val_metrics = validate_model(val_loader, llm_encoder, gene_agg, gene_ctx_attn, predictor, device,
                                      omics_emb_dict=omics_emb_dict, omics_dict=omics_dict,
                                      ge_encoder=ge_encoder if omics_encoder else None,

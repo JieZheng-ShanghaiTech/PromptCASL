@@ -1,6 +1,6 @@
 """Path configuration for PromptCASL.
 
-External data (CCLE, SLKB, GenePT, PrimeKG, NCBI summaries, BiomedBERT) is resolved
+External data (CCLE, SLKB, GenePT, PrimeKG, BiomedBERT) is resolved
 from environment variables; project paths are relative to the repository root.
 """
 
@@ -50,11 +50,6 @@ SLBENCH_META = os.environ.get(
 SANGER_PROCAN = os.environ.get(
     "PROMPTCASL_SANGER_PROCAN",
     os.path.join(EXTERNAL_DIR, "proteomics.csv"),
-)
-# NCBI gene summary text (used by the v3 prompt)
-NCBI_SUMMARY = os.environ.get(
-    "PROMPTCASL_NCBI_SUMMARY",
-    os.path.join(EXTERNAL_DIR, "NCBI_clipped_summary_of_genes.json"),
 )
 # MSigDB C2:CP gene sets (Reactome pathways), used to build the pathway evidence
 GMT_C2CP = os.environ.get(

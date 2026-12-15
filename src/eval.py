@@ -310,7 +310,7 @@ def evaluate_on_folds_mctl(cell_lines: list, model_cell_line: str, scenario, mod
                     ds = torch.load(pt_path, map_location="cpu", weights_only=False)
                     eval_loader = DataLoader(ds, batch_size=args.batch_size, shuffle=False)
                 else:
-                    cell_line_set = ["A549"]  # placeholder; train_loader not used here
+                    cell_line_set = ["A549"]
                     target_cell_lines = [cell_line]
                     eval_loader, _ = load_data_MCTL(args.dataset_path, [cell_line], cell_line_set, batch_size=args.batch_size, negpos=1)
 
@@ -352,7 +352,6 @@ def evaluate_model(cell_lines: list, model_cell_line: str, scenario, model_ids: 
         result_dir = os.path.join(result_root, scenario)
         os.makedirs(result_dir, exist_ok=True)
         result_path = os.path.join(result_dir, f"{model_id}.csv")
-        # cell_lines = ["mixed"]
         for cell_line in cell_lines: # only need eval once for mixed
             print(f"\nEvaluating for {cell_line}\n{'='*50}")
             model_dir = os.path.join(base_model_dir, model_cell_line, model_id)

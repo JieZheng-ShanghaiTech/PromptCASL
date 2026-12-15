@@ -1,4 +1,4 @@
-"""Generate the verbalized cell-line prompt templates (v1 / v2 / v3).
+"""Generate the verbalized cell-line prompt templates.
 
 Run: python -m src.data_prepare
 """
@@ -6,11 +6,10 @@ Run: python -m src.data_prepare
 import json
 import os
 
-import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
-from src.config import CCLE_DIR, CELL_LINES, NCBI_SUMMARY, SLKB_RAW, TEXT_TEMPLATE_DIR
+from src.config import CCLE_DIR, CELL_LINES, SLKB_RAW, TEXT_TEMPLATE_DIR
 
 # Manually curated cell-line descriptions (tissue lineage + disease background).
 cell_lines_info = {
@@ -81,94 +80,8 @@ def get_omics_data(ge_data, cn_gene_data, mu_data, cell_line_id, gene_name, gene
     return [ge_level, cnv_gene, mu_gene]
 
 
-# Per-cell-line quantile thresholds, computed from the full CCLE transcriptome
-# (~17K genes) rather than from SL-pair genes, so they are independent of fold
-# assignment and introduce no test leakage.
-def _compute_cell_line_thresholds(cell_line_id, ge_data, cn_gene_data):
-    ge_row = ge_data.loc[cell_line_id].dropna().values.astype(float)
-    ge_nonzero = ge_row[ge_row > 0]
-    ge_p20 = float(np.percentile(ge_nonzero, 25))
-    ge_p80 = float(np.percentile(ge_nonzero, 75))
-
-    cnv_row = cn_gene_data.loc[cell_line_id].dropna().values.astype(float)
-    cnv_p10 = float(np.percentile(cnv_row, 10))
-    cnv_p40 = float(np.percentile(cnv_row, 40))
-    cnv_p60 = float(np.percentile(cnv_row, 60))
-    cnv_p90 = float(np.percentile(cnv_row, 90))
-
-    return {
-        "ge_p20": ge_p20,
-        "ge_p80": ge_p80,
-        "cnv_p10": cnv_p10,
-        "cnv_p40": cnv_p40,
-        "cnv_p60": cnv_p60,
-        "cnv_p90": cnv_p90,
-    }
-
-
-def _verbalize_ge(ge, thresholds):
-    if ge is None or ge == 0.0:
-        return "not expressed"
-    elif ge <= thresholds["ge_p20"]:
-        return "lowly expressed"
-    elif ge <= thresholds["ge_p80"]:
-        return "normally expressed"
-    else:
-        return "highly expressed"
-
-
-def _verbalize_cnv(cnv, thresholds):
-    if cnv is None:
-        return "no copy-number alteration"
-    elif cnv <= thresholds["cnv_p10"]:
-        return "copy-number deleted"
-    elif cnv <= thresholds["cnv_p40"]:
-        return "copy-number loss"
-    elif cnv <= thresholds["cnv_p60"]:
-        return "no copy-number alteration"
-    elif cnv <= thresholds["cnv_p90"]:
-        return "copy-number gain"
-    else:
-        return "copy-number amplified"
-
-
-def _verbalize_mu(mu):
-    return "mutated" if mu == 1 else "wild-type"
-
-
-def format_bio_state_description(cell_line, gene_name, omics_data, thresholds):
-    ge_level, cnv_gene, mu_gene = omics_data
-    return (
-        f"In the {cell_line} cell line, {gene_name} is "
-        f"{_verbalize_ge(ge_level, thresholds)}, "
-        f"{_verbalize_cnv(cnv_gene, thresholds)}, "
-        f"and {_verbalize_mu(mu_gene)}."
-    )
-
-
-def _extract_ncbi_summary(gene_name, ncbi_summaries, max_chars=200):
-    raw = ncbi_summaries.get(gene_name, "")
-    if not raw:
-        return ""
-    idx = raw.find("Summary ")
-    text = raw[idx + 8:] if idx != -1 else raw
-    period_idx = text.find(". ")
-    sentence = text[:period_idx] if 0 < period_idx <= max_chars else text[:max_chars]
-    return sentence.strip().rstrip(".")
-
-
-def format_evidence_description(
-    cell_line, gene_name, omics_data, ncbi_summaries, thresholds
-):
-    bio_state = format_bio_state_description(cell_line, gene_name, omics_data, thresholds)
-    func = _extract_ncbi_summary(gene_name, ncbi_summaries)
-    if func:
-        return f"{gene_name}: {func}. {bio_state}"
-    return bio_state
-
-
 def format_cell_line_description(cell_line, gene_name, omics_data):
-    """v1 numeric template (paper default)."""
+    """Format the numeric prompt for one gene."""
     ge_level, cnv_gene, mu_gene = omics_data
     mutation_status = "mutated" if mu_gene == 1 else "not mutated"
     return (
@@ -205,60 +118,11 @@ def process_cell_line_data_v1(
     print(f"Saved v1 descriptions for {cell_line} to {save_file}")
 
 
-def process_cell_line_data_v2(
-    cell_line, cell_line_id, target_df, name_id_mapping, ge_data, mu_data, cn_gene_data, save_path
-):
-    thresholds = _compute_cell_line_thresholds(cell_line_id, ge_data, cn_gene_data)
-    gene_descriptions = {}
-    for gene_name in tqdm(_iter_genes(target_df), desc=f"v2 {cell_line}"):
-        gene_id = name_id_mapping.get(gene_name)
-        if gene_id is None:
-            continue
-        omics_data = get_omics_data(
-            ge_data, cn_gene_data, mu_data, cell_line_id, gene_name, gene_id
-        )
-        if any(data is None for data in omics_data):
-            continue
-        gene_descriptions[gene_name] = format_bio_state_description(
-            cell_line, gene_name, omics_data, thresholds
-        )
-    save_file = os.path.join(save_path, f"{cell_line}_gene_omics_descriptions_v2.json")
-    with open(save_file, "w", encoding="utf-8") as f:
-        json.dump(gene_descriptions, f, indent=4, ensure_ascii=False)
-    print(f"Saved v2 descriptions for {cell_line} to {save_file}")
-
-
-def process_cell_line_data_v3(
-    cell_line, cell_line_id, target_df, name_id_mapping, ge_data, mu_data, cn_gene_data,
-    ncbi_summaries, save_path,
-):
-    thresholds = _compute_cell_line_thresholds(cell_line_id, ge_data, cn_gene_data)
-    gene_descriptions = {}
-    for gene_name in tqdm(_iter_genes(target_df), desc=f"v3 {cell_line}"):
-        gene_id = name_id_mapping.get(gene_name)
-        if gene_id is None:
-            continue
-        omics_data = get_omics_data(
-            ge_data, cn_gene_data, mu_data, cell_line_id, gene_name, gene_id
-        )
-        if any(data is None for data in omics_data):
-            continue
-        gene_descriptions[gene_name] = format_evidence_description(
-            cell_line, gene_name, omics_data, ncbi_summaries, thresholds
-        )
-    save_file = os.path.join(save_path, f"{cell_line}_gene_omics_descriptions_v3.json")
-    with open(save_file, "w", encoding="utf-8") as f:
-        json.dump(gene_descriptions, f, indent=4, ensure_ascii=False)
-    print(f"Saved v3 descriptions for {cell_line} to {save_file}")
-
-
 def main():
     name_id_mapping, ge_data, mu_data, cn_gene_data = load_omics_data()
 
     labels_df = pd.read_csv(SLKB_RAW)
 
-    # Only the V1 (numeric) prompt is shipped in the repository; the V2/V3
-    # generators below are kept for reference but are not written by default.
     save_v1 = os.path.join(TEXT_TEMPLATE_DIR, "v1")
     os.makedirs(save_v1, exist_ok=True)
 

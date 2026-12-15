@@ -1,10 +1,17 @@
-# PromptCASL
+# PromptCASL 2.0
 
-**Context-Aware Synthetic Lethality Prediction with Biomedical Language Models and Multimodal Context Modeling**
+Context-Aware Synthetic Lethality Prediction with Biomedical Language Models and Multimodal Context Modeling
 
-PromptCASL is a context-aware framework for cell line-specific synthetic lethality (SL) prediction.
+PromptCASL 2.0 is a context-aware framework for cell line-specific synthetic lethality (SL) prediction.
+
 
 ![PromptCASL overview](./PromptCASL2.0_pipeline.png)
+
+
+## Versions
+
+- **PromptCASL 2.0** ([`main`](https://github.com/JieZheng-ShanghaiTech/PromptCASL/tree/main)): the implementation described in the current manuscript.
+- **PromptCASL 1.0** ([`ieee_bibm2025`](https://github.com/JieZheng-ShanghaiTech/PromptCASL/tree/ieee_bibm2025)): the implementation described in the BIBM 2025 conference paper.
 
 ## Overview
 
@@ -75,7 +82,6 @@ Third-party resources are not redistributed. Their locations are read from envir
 | GenePT embeddings | `PROMPTCASL_GENEPT_PKL` |
 | PrimeKG embeddings / dictionary / triples | `PROMPTCASL_PRIMEKG_EMB`, `PROMPTCASL_PRIMEKG_EMB128`, `PROMPTCASL_PRIMEKG_ENTITY_JSON`, `PROMPTCASL_PRIMEKG_TRIPLES_TSV` |
 | PrimeKG neighbor tables | `PROMPTCASL_KG_NEIGHBORS` |
-| NCBI gene summaries (v3 prompt) | `PROMPTCASL_NCBI_SUMMARY` |
 | Reactome gene sets (MSigDB C2:CP) | `PROMPTCASL_GMT_C2CP` |
 | BiomedBERT encoder | `PROMPTCASL_BIOMEDBERT` |
 | SLBench 9845-gene universe | `PROMPTCASL_SLBENCH_META` |
@@ -160,9 +166,14 @@ CCLE, SLKB, Reactome (MSigDB C2:CP), GenePT and PrimeKG are available from their
 
 ## Citation
 
-**Conference version.** Ting Lu, Yimiao Feng, Ruoyin Zhang, Yingfan Rui, Jie Zheng. *Prompt-Driven Context-Aware Prediction of Cell Line-Specific Synthetic Lethality via Biomedical Large Language Models.* 2025 IEEE International Conference on Bioinformatics and Biomedicine (BIBM), pp. 318-324. DOI: [10.1109/BIBM66473.2025.11356200](https://doi.org/10.1109/BIBM66473.2025.11356200)
+**PromptCASL 2.0**
 
-**Journal version.** Ting Lu, Yimiao Feng, Ruoyin Zhang, Yingfan Rui, Jie Zheng. *Context-Aware Synthetic Lethality Prediction with Biomedical Language Models and Multimodal Context Modeling.*
+Ting Lu, Yimiao Feng, and Jie Zheng. *PromptCASL 2.0: Context-Aware Synthetic Lethality Prediction with Biomedical Language Models and Multimodal Context Modeling.* Manuscript.
+
+**PromptCASL 1.0**
+
+Ting Lu, Yimiao Feng, Ruoyin Zhang, Yingfan Rui, and Jie Zheng. *Prompt-Driven Context-Aware Prediction of Cell Line-Specific Synthetic Lethality via Biomedical Large Language Models.* 2025 IEEE International Conference on Bioinformatics and Biomedicine (BIBM), pp. 318–324. DOI: [10.1109/BIBM66473.2025.11356200](https://doi.org/10.1109/BIBM66473.2025.11356200).
+
 
 ## License
 

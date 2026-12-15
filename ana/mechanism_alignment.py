@@ -102,9 +102,8 @@ def build_alignment(device='cuda:0', force=False):
         top1_pctile = float(pct[top1])                     # how mechanism-specific the #1 attention is
         topk = order[:min(KW_TOPN, len(order))]
         sem_topk_pctile = float(max(pct[o] for o in topk))
-        # proper "vs chance" reference for the LENIENT metric: max percentile of KW_TOPN RANDOM
-        # selected pathways. Chance for a max-of-k is ~k/(k+1) (≈0.83 for k=5), NOT 0.5 — comparing
-        # sem_topk_pctile to 0.5 is a mechanical artifact. Per-pair mean over MAXK_NULL_B draws.
+        # null for the top-K percentile: max over KW_TOPN randomly selected pathways,
+        # averaged over MAXK_NULL_B draws.
         kk = min(KW_TOPN, len(pct))
         if len(pct) > kk:
             null_topk = float(np.mean([pct[_NULL_RNG.choice(len(pct), kk, replace=False)].max()

@@ -278,14 +278,7 @@ def build_folds_GenePairDataset(
 
 
 if __name__ == "__main__":
-    # Prompt template version: "v1" (numeric, paper default), "v2", or "v3".
-    TEMPLATE_TYPE = os.environ.get("PROMPTCASL_PROMPT", "v1")
-    DATASET_NAME = {
-        "v1": "cell_line_biomedbert_kg50shared",
-        "v2": "cell_line_biomedbert_v2_kg50shared",
-        "v3": "cell_line_biomedbert_v3_kg50shared",
-    }[TEMPLATE_TYPE]
-    fold_output_dir = os.path.join(DATASETS_DIR, DATASET_NAME)
+    fold_output_dir = os.path.join(DATASETS_DIR, "cell_line_biomedbert_kg50shared")
     os.makedirs(fold_output_dir, exist_ok=True)
 
     # GenePT gene embeddings.
@@ -304,16 +297,9 @@ if __name__ == "__main__":
 
     for cell_line_case in CELL_LINES:
         print("Processing ", cell_line_case)
-        if TEMPLATE_TYPE == "v1":
-            template_file = os.path.join(
-                TEXT_TEMPLATE_DIR, "v1", f"{cell_line_case}_gene_omics_descriptions.json"
-            )
-        else:
-            template_file = os.path.join(
-                TEXT_TEMPLATE_DIR,
-                TEMPLATE_TYPE,
-                f"{cell_line_case}_gene_omics_descriptions_{TEMPLATE_TYPE}.json",
-            )
+        template_file = os.path.join(
+            TEXT_TEMPLATE_DIR, "v1", f"{cell_line_case}_gene_omics_descriptions.json"
+        )
         with open(template_file) as f:
             gene_omics_desc = json.load(f)
         build_folds_GenePairDataset(

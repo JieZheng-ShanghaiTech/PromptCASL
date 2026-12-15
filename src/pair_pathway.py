@@ -20,8 +20,7 @@ from collections import defaultdict
 import numpy as np
 import torch
 
-# Per-token feature dimension. SINGLE source of truth — the encoder reads
-# numeric.shape[-1] and the builder asserts against this; never hardcode 24 elsewhere.
+# Per-token feature dimension.
 N_FEATURES = 24
 
 # Lineage of each cell line (for lineage-normalized pathway activity, feature 23).

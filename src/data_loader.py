@@ -90,7 +90,6 @@ def load_data_MCL(dataset_path, cell_line_set, batch_size, negpos, fold_idx): # 
     val_datasets = []
     
     for cell_line in cell_lines:
-        # fold_folder = os.path.join(dataset_path, cell_line, f"folds_NP{negpos}")
         fold_folder = dataset_path
         # Add validation fold
         val_path = os.path.join(fold_folder, f"{cell_line}_F{fold_idx + 1}.pt")
