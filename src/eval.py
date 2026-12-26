@@ -2,7 +2,7 @@ import torch
 import torch.nn as nn
 import os
 from transformers import AutoModel, AutoTokenizer
-from .data_loader import load_data_SCL, load_data_MCL
+from .data_loader import load_data_SCL, load_data_MCL, load_data_MCTL_eval
 from .train_model import eval_model, validate_model, load_omics_emb_dict, load_omics_dict
 from .model import LLMEncoder, GeneAttentionAggregator, Predictor, OmicsEncoder
 import logging
@@ -168,7 +168,7 @@ def evaluate_model(cell_lines: list, model_cell_line: str, scenario, model_ids: 
                 llm_encoder, gene_agg, predictor, ge_encoder, cnv_encoder, mu_encoder, args = load_models_from_log(model_dir, bioLLM, scenario, fold_idx, device, single_model=True)
                 # cell_line_set = ["22RV1", "GI1", "HS936T"]
                 # eval_loader, _ = load_data_MCL(args.dataset_path, cell_line_set, batch_size=args.batch_size, negpos=1, fold_idx=fold_idx-1)
-                eval_loader, _ = load_data_SCL(args.dataset_path, cell_line, batch_size=args.batch_size, negpos=1, fold_idx=fold_idx-1)
+                eval_loader = load_data_MCTL_eval(args.dataset_path, [cell_line], batch_size=args.batch_size)
                     
                 if hasattr(args, "omics_data") and args.omics_data:
                     omics_emb_dict = load_omics_emb_dict()
@@ -178,11 +178,11 @@ def evaluate_model(cell_lines: list, model_cell_line: str, scenario, model_ids: 
                     omics_dict = load_omics_dict()
                 else:
                     omics_dict = None
-                val_metrics = eval_model(eval_loader, llm_encoder, gene_agg, predictor, device, omics_emb_dict=omics_emb_dict, omics_dict=omics_dict, ge_encoder=ge_encoder,cnv_encoder=cnv_encoder,mu_encoder=mu_encoder, fold=fold_idx)
+                val_metrics = eval_model(eval_loader, llm_encoder, gene_agg, predictor, device, omics_emb_dict=omics_emb_dict, omics_dict=omics_dict, ge_encoder=ge_encoder,cnv_encoder=cnv_encoder,mu_encoder=mu_encoder, fold="all")
                 
                 results.append({
                     "Cell Line": cell_line,
-                    "Fold": fold_idx,
+                    "Fold": "all",
                     "Val Loss": val_metrics['loss'],
                     "Acc": val_metrics['accuracy'],
                     "AUC": val_metrics['roc_auc'],
