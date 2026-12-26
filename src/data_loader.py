@@ -152,13 +152,12 @@ def load_data_MCTL(dataset_path, target_cell_lines, cell_line_set, negpos, batch
 
 
 def load_data_MCTL_eval(dataset_path, target_cell_lines, batch_size):
-    """Load all five folds of the target cell line(s) for MCTL evaluation."""
+    """Load all five folds for each target, raising if any fold file is missing."""
     val_datasets = []
     for target_cell_line in target_cell_lines:
         for fold_idx in range(5):
             val_fold_path = os.path.join(dataset_path, f"{target_cell_line}_F{fold_idx + 1}.pt")
-            if os.path.exists(val_fold_path):
-                val_datasets.append(torch.load(val_fold_path))
+            val_datasets.append(torch.load(val_fold_path))
 
     val_dataset = ConcatDataset(val_datasets)
     return DataLoader(val_dataset, batch_size=batch_size, shuffle=False)

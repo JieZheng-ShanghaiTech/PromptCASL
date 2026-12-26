@@ -11,6 +11,7 @@ Run from the repository root:
 import argparse
 import os
 import random
+from math import isqrt
 
 import numpy as np
 import torch
@@ -31,6 +32,15 @@ def _array(representation):
     return representation().detach().cpu().numpy()
 
 
+def _embedding_shape(dim):
+    """Find the closest factor pair that fits the 3x3 convolution kernel."""
+    if dim > 0:
+        for height in range(isqrt(dim), 2, -1):
+            if dim % height == 0:
+                return height, dim // height
+    raise ValueError("--dim must factor into two integers of at least 3")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dim", type=int, default=768, help="entity embedding dimension")
@@ -39,6 +49,10 @@ def main():
     ap.add_argument("--device", type=int, default=0)
     ap.add_argument("--out_dir", default=EXTERNAL_DIR)
     args = ap.parse_args()
+    try:
+        height, width = _embedding_shape(args.dim)
+    except ValueError as error:
+        ap.error(str(error))
 
     random.seed(SEED)
     np.random.seed(SEED)
@@ -51,8 +65,8 @@ def main():
         embedding_dim=args.dim,
         input_channels=1,
         output_channels=32,
-        embedding_height=24,  # 768 = 24 x 32
-        embedding_width=32,
+        embedding_height=height,
+        embedding_width=width,
         kernel_height=3,
         kernel_width=3,
         input_dropout=0.2,
