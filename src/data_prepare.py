@@ -13,7 +13,7 @@ from src.config import CCLE_DIR, SLKB_RAW, TEXT_TEMPLATE_DIR
 """
     prepare the text template of (cell line description, geneA with Omics, geneB with Omics)
     output file: 
-    {save_path}/{cell_line}_gene_omics_text_template.json
+    {save_path}/{cell_line}_gene_omics_descriptions.json
 """
 
 ### load SL pairs data
@@ -48,14 +48,14 @@ def get_omics_data(ge_data, cn_gene_data, mu_data, cell_line_id, gene_name, gene
     cnv_gene = None
     # Gene Expression (GE)
     try:
-        gene_columns = [col for col in ge_data.columns if gene_name in col]
+        gene_columns = [col for col in ge_data.columns if col.startswith(gene_name + " (")]
         matched_column = gene_columns[0] 
         ge_level = ge_data.loc[cell_line_id, matched_column]
     except (IndexError, KeyError):
         ge_level = None 
     # Copy Number Variation (CNV)
     try:
-        gene_columns = [col for col in cn_gene_data.columns if gene_name in col]
+        gene_columns = [col for col in cn_gene_data.columns if col.startswith(gene_name + " (")]
         matched_column = gene_columns[0]
         cnv_gene = cn_gene_data.loc[cell_line_id, matched_column]
         if pd.isna(cnv_gene):
@@ -71,11 +71,15 @@ def format_cell_line_description(cell_line, cell_lines_info, gene_name, omics_da
 
     ge_level, cnv_gene, mu_gene = omics_data
     mutation_status = "mutated" if mu_gene == 1 else "not mutated"
+    if cnv_gene is None:
+        cnv_clause = "CNV not available"
+    else:
+        cnv_clause = f"a copy number variation of {cnv_gene}"
     template = (
         # f"{cell_lines_info[cell_line]['description']} "
         f"In the {cell_line} cell line, {gene_name} has a "
         f"gene expression level of {ge_level}, "
-        f"a copy number variation of {cnv_gene}, "
+        f"{cnv_clause}, "
         f"and is {mutation_status}."
     )
     return template
@@ -89,8 +93,8 @@ cell_lines_info = {
     },
     "PK1": {
         "cell_line_id": "ACH-000307",
-        "description": "PK1 cell line is derived from porcine kidney tissue, used in research of viral infections and nephrotoxicity. It is responsible for the diffusion of substances across cellular membranes, vital for understanding pathogenic interactions. These cells exhibit high levels of enzymatic activity, important for studying kidney function and drug-induced renal damage.",
-        "description_w_genes": "PK1 cell line is derived from porcine kidney tissue, used in research of viral infections and nephrotoxicity. It is responsible for the diffusion of substances across cellular membranes, vital for understanding pathogenic interactions. These cells exhibit high levels of enzymatic activity, important for studying kidney function and drug-induced renal damage. Commonly overexpressed marker genes include: DIPK2B,C8orf74,PSG8,GPR78,LMOD3,OR10V1,PADI3,AC007906.2,KRT13,DNAH2,LY6D,NIPAL4,DRD1,UPK3B,GJB4,SPRR1B,PLA2G4F,DHRS9,PHACTR3,SERPINF2."
+        "description": "PK1 (PK-1) cell line is derived from human pancreatic ductal adenocarcinoma, used in research of pancreatic cancer and KRAS-driven oncogenic signaling. It is responsible for modeling tumor proliferation, invasion, and therapeutic resistance in pancreatic epithelial cells. These cells are characterized by activating KRAS (G12D) and TP53 mutations, making them a valuable model for studying pancreatic cancer progression and targeted therapies.",
+        "description_w_genes": "PK1 (PK-1) cell line is derived from human pancreatic ductal adenocarcinoma, used in research of pancreatic cancer and KRAS-driven oncogenic signaling. It is responsible for modeling tumor proliferation, invasion, and therapeutic resistance in pancreatic epithelial cells. These cells are characterized by activating KRAS (G12D) and TP53 mutations, making them a valuable model for studying pancreatic cancer progression and targeted therapies. Commonly overexpressed marker genes include: DIPK2B,C8orf74,PSG8,GPR78,LMOD3,OR10V1,PADI3,AC007906.2,KRT13,DNAH2,LY6D,NIPAL4,DRD1,UPK3B,GJB4,SPRR1B,PLA2G4F,DHRS9,PHACTR3,SERPINF2."
     },
     "IPC298": {
         "cell_line_id": "ACH-000915",
@@ -134,14 +138,15 @@ def process_cell_line_data(cell_line, cell_lines_info, cell_line_id, target_df, 
             continue
         # Retrieve omics data
         omics_data = get_omics_data(ge_data, cn_gene_data, mu_data, cell_line_id, gene_name, gene_id)
-        if any(data is None for data in omics_data):
+        # Keep genes with missing CNV; they are rendered as "CNV not available".
+        if omics_data[0] is None:
             continue
 
         # Generate description
         gene_descriptions[gene_name] = format_cell_line_description(cell_line, cell_lines_info, gene_name, omics_data)
         
     # Save the dictionary to a file
-    save_file = f"{save_path}/{cell_line}_gene_omics_text_template.json"
+    save_file = f"{save_path}/{cell_line}_gene_omics_descriptions.json"
     with open(save_file, "w", encoding="utf-8") as file:
         json.dump(gene_descriptions, file, indent=4, ensure_ascii=False)
     

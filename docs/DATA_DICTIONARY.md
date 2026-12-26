@@ -10,7 +10,7 @@ raw SL score, the statistical score and both cut-offs. The file name encodes thr
 
 | Token | Meaning |
 |---|---|
-| `filtered` | Only pairs whose features can be constructed: both genes have a prompt entry (expression / copy-number / mutation values), a GenePT embedding and a PrimeKG entity. |
+| `filtered` | Only pairs whose features can be constructed: both genes have a prompt entry (expression / mutation values; copy-number may be marked unavailable for a few genes), a GenePT embedding and a PrimeKG entity. |
 | `NP1` | Negative-to-positive ratio of 1: all positives plus an equal number of negatives, sampled once with `random_state=42`. |
 | `_F` | Carries the five-fold assignment in the `fold` column (`KFold(5, shuffle=True, random_state=42)`). |
 
@@ -39,6 +39,12 @@ One further file family:
 gene's expression, copy-number and mutation state in the cell line, e.g.
 
 > In the A549 cell line, A3GALT2 has a gene expression level of 0.0, a copy number variation of 0.812766033180691, and is not mutated.
+
+Genes that have no exact copy-number column in the CCLE `CNGene.csv` file, or
+whose CNV value is missing, keep their expression and mutation state and record
+`CNV not available` instead of a copy-number value. The four such genes that
+appear in the filtered NP1 folds are `CEP170`, `GRAP`, `HP` and `TBC1D3`; their
+pairs are retained.
 
 The cell-line description is defined in `src/preprocess_datasets.py::cell_lines_info` and is
 prepended to the two gene sentences.
