@@ -51,8 +51,8 @@ def main():
         embedding_dim=args.dim,
         input_channels=1,
         output_channels=32,
-        embedding_height=16,
-        embedding_width=16,
+        embedding_height=24,  # 768 = 24 x 32
+        embedding_width=32,
         kernel_height=3,
         kernel_width=3,
         input_dropout=0.2,
